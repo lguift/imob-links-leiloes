@@ -1014,8 +1014,9 @@ document.addEventListener('DOMContentLoaded', async function () {
       aMapa.href = 'https://maps.google.com/maps?q=' + encodeURIComponent(endereco);
       const enderecoPrincipal = String(imovel['Endereço'] || '').trim() || String(endereco || '').trim();
       const cidadeUf = [String(imovel['Cidade'] || '').trim(), String(imovel['UF'] || '').trim()].filter(Boolean).join(' - ');
+      const tipoImovel = String(imovel['Tipo Imóvel'] || '').trim();
       const linhaEndereco = document.createElement('span');
-      linhaEndereco.textContent = enderecoPrincipal;
+      linhaEndereco.textContent = tipoImovel ? enderecoPrincipal + ' - ' + tipoImovel : enderecoPrincipal;
       aMapa.appendChild(linhaEndereco);
       if (cidadeUf) {
         const linhaLocalidade = document.createElement('span');
