@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://imob-links-leiloes.com.br/sitemap.xml
