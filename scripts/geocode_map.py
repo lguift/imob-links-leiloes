@@ -140,7 +140,7 @@ def main():
         except (RuntimeError, ValueError) as error:
             print("O processamento foi interrompido: {}".format(error))
             print("Lotes concluídos nesta execução: {}.".format(completed))
-            break
+            return 1
 
         for (key, _), result in zip(chunk, results):
             point = None
