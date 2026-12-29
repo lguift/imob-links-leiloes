@@ -61,7 +61,13 @@ def geocode_batch(session, addresses, api_key):
     params = {"apiKey": api_key, "lang": "pt", "countrycodes": "br"}
     response = safe_request(session, "POST", API_URL, params=params, json=addresses)
     if response.status_code not in (200, 202):
-        raise RuntimeError("A API não aceitou o lote (HTTP {}).".format(response.status_code))
+        try:
+            error_body = response.json()
+            message = error_body.get("message") or error_body.get("error") or "resposta sem detalhe"
+        except (ValueError, AttributeError):
+            message = "resposta sem detalhe"
+        message = str(message).replace(api_key, "[oculta]")[:240]
+        raise RuntimeError("A API recusou o lote (HTTP {}): {}.".format(response.status_code, message))
     body = response.json()
     if response.status_code == 200:
         return body
@@ -111,6 +117,7 @@ def main():
         text = address_text(item)
         if key and text and key not in data["properties"]:
             unique[key] = text
+    print("Endereços pendentes encontrados: {}.".format(len(unique)))
     pending = list(unique.items())[:DAILY_LIMIT]
     if not pending:
         print("Todas as localizações encontradas nos dados já foram processadas.")
@@ -130,8 +137,9 @@ def main():
             results = geocode_batch(session, [address for _, address in chunk], api_key)
             if not isinstance(results, list) or len(results) != len(chunk):
                 raise RuntimeError("A API devolveu um lote incompleto.")
-        except (RuntimeError, ValueError):
-            print("O processamento foi interrompido; os lotes concluídos foram salvos. Tente novamente no próximo ciclo.")
+        except (RuntimeError, ValueError) as error:
+            print("O processamento foi interrompido: {}".format(error))
+            print("Lotes concluídos nesta execução: {}.".format(completed))
             break
 
         for (key, _), result in zip(chunk, results):
