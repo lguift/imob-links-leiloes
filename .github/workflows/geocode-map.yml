@@ -15,7 +15,7 @@ concurrency:
 jobs:
   geocode:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v4
