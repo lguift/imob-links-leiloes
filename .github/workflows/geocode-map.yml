@@ -2,6 +2,15 @@ name: Atualizar coordenadas do mapa
 
 on:
   workflow_dispatch:
+    inputs:
+      estrategia:
+        description: "Escolha a precisão inicial do mapa"
+        type: choice
+        options:
+          - endereco
+          - regiao
+        default: endereco
+        required: true
   schedule:
     - cron: "45 10 * * *"
 
@@ -26,9 +35,15 @@ jobs:
       - name: Instalar dependência
         run: python -m pip install --disable-pip-version-check requests
       - name: Geocodificar endereços existentes
+        if: inputs.estrategia != 'regiao'
         env:
           GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
         run: python scripts/geocode_map.py
+      - name: Geocodificar bairros e cidades
+        if: inputs.estrategia == 'regiao'
+        env:
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+        run: python scripts/geocode_map_areas.py
       - name: Salvar coordenadas atualizadas
         run: |
           git config user.name "github-actions[bot]"
